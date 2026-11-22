@@ -1,0 +1,379 @@
+
+/* =================================
+   DESHER KHOBOR 24
+   PREMIUM BLACK & GOLD THEME
+================================= */
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+html {
+    scroll-behavior: smooth;
+}
+
+body {
+    font-family: "Noto Sans Bengali", Arial, sans-serif;
+    background: #101010;
+    color: #f5f5f5;
+    line-height: 1.8;
+}
+
+/* HEADER */
+
+.header {
+    background: linear-gradient(135deg, #080808, #202020);
+    text-align: center;
+    padding: 32px 15px;
+    border-bottom: 3px solid #f5c518;
+}
+
+.header h1 {
+    font-size: 36px;
+    font-weight: 900;
+    color: #ffffff;
+    letter-spacing: 1px;
+}
+
+.header h1 span {
+    color: #f5c518;
+}
+
+.header p {
+    color: #cccccc;
+    margin-top: 5px;
+    font-size: 15px;
+}
+
+/* NAVIGATION */
+
+.navbar {
+    background: #191919;
+    padding: 12px 10px;
+    border-bottom: 1px solid #383838;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+}
+
+.nav-links {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.nav-link {
+    color: #ffffff;
+    text-decoration: none;
+    background: transparent;
+    border: none;
+    padding: 9px 18px;
+    border-radius: 6px;
+    font-family: inherit;
+    font-size: 15px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+.nav-link:hover,
+.nav-link.active {
+    background: #f5c518;
+    color: #111111;
+}
+
+/* MAIN */
+
+.main-content {
+    max-width: 1200px;
+    width: 94%;
+    margin: 35px auto;
+    min-height: 450px;
+}
+
+/* SECTION HEADING */
+
+.section-heading {
+    margin-bottom: 25px;
+}
+
+.section-heading h2 {
+    color: #f5c518;
+    font-size: 27px;
+    border-left: 5px solid #f5c518;
+    padding-left: 13px;
+    margin-bottom: 5px;
+}
+
+.section-heading p {
+    color: #aaaaaa;
+    padding-left: 18px;
+    font-size: 14px;
+}
+
+/* NEWS CONTAINER */
+
+.news-container {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 24px;
+}
+
+/* NEWS CARD */
+
+.news-card {
+    background: #1c1c1c;
+    border: 1px solid #353535;
+    border-radius: 12px;
+    overflow: hidden;
+    transition: 0.3s ease;
+    display: flex;
+    flex-direction: column;
+}
+
+.news-card:hover {
+    transform: translateY(-5px);
+    border-color: #f5c518;
+    box-shadow: 0 8px 25px rgba(245, 197, 24, 0.13);
+}
+
+.news-card img {
+    width: 100%;
+    height: 215px;
+    object-fit: cover;
+    display: block;
+}
+
+.news-content {
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+}
+
+.news-category {
+    display: inline-block;
+    width: fit-content;
+    color: #f5c518;
+    font-size: 13px;
+    font-weight: bold;
+    margin-bottom: 9px;
+}
+
+.news-content h3 {
+    color: #ffffff;
+    font-size: 21px;
+    line-height: 1.6;
+    margin-bottom: 12px;
+}
+
+.news-content p {
+    color: #cccccc;
+    font-size: 15px;
+    margin-bottom: 12px;
+}
+
+.news-content small {
+    display: block;
+    color: #999999;
+    font-size: 12px;
+    margin-bottom: 12px;
+}
+
+.news-source {
+    color: #aaaaaa !important;
+    font-size: 13px !important;
+}
+
+/* BUTTON */
+
+.read-more {
+    display: inline-block;
+    width: fit-content;
+    background: #f5c518;
+    color: #111111;
+    border: none;
+    padding: 10px 18px;
+    border-radius: 6px;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: bold;
+    text-decoration: none;
+    cursor: pointer;
+    transition: 0.3s;
+    margin-top: 8px;
+}
+
+.read-more:hover {
+    background: #ffffff;
+    transform: scale(1.03);
+}
+
+/* FULL NEWS */
+
+.full-news {
+    background: #1b1b1b;
+    padding: 28px;
+    border-radius: 12px;
+    border: 1px solid #444444;
+}
+
+.full-news h2 {
+    color: #f5c518;
+    margin: 20px 0;
+    font-size: 30px;
+    line-height: 1.6;
+}
+
+.full-news small {
+    color: #aaaaaa;
+}
+
+.full-news-image {
+    width: 100%;
+    max-height: 480px;
+    object-fit: cover;
+    border-radius: 8px;
+    margin: 22px 0;
+}
+
+.full-news-content {
+    color: #eeeeee;
+    font-size: 18px;
+    line-height: 2;
+    margin-top: 20px;
+    overflow-wrap: anywhere;
+}
+
+/* EMPTY NEWS */
+
+.empty-news {
+    background: #1c1c1c;
+    border: 1px solid #444444;
+    padding: 35px 20px;
+    text-align: center;
+    border-radius: 10px;
+    grid-column: 1 / -1;
+}
+
+.empty-news h2 {
+    color: #f5c518;
+    margin-bottom: 10px;
+}
+
+.empty-news p {
+    color: #bbbbbb;
+}
+
+/* FOOTER */
+
+.footer {
+    background: #080808;
+    text-align: center;
+    padding: 35px 15px;
+    margin-top: 60px;
+    border-top: 3px solid #f5c518;
+}
+
+.footer h2 {
+    color: #f5c518;
+    font-size: 25px;
+    margin-bottom: 8px;
+}
+
+.footer p {
+    color: #aaaaaa;
+    font-size: 14px;
+    margin: 5px 0;
+}
+
+/* SCROLLBAR */
+
+::-webkit-scrollbar {
+    width: 8px;
+}
+
+::-webkit-scrollbar-track {
+    background: #101010;
+}
+
+::-webkit-scrollbar-thumb {
+    background: #806300;
+    border-radius: 10px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: #f5c518;
+}
+
+/* MOBILE RESPONSIVE */
+
+@media (max-width: 600px) {
+
+    .header {
+        padding: 25px 10px;
+    }
+
+    .header h1 {
+        font-size: 28px;
+    }
+
+    .header p {
+        font-size: 13px;
+    }
+
+    .navbar {
+        padding: 9px 5px;
+    }
+
+    .nav-links {
+        gap: 5px;
+    }
+
+    .nav-link {
+        padding: 7px 11px;
+        font-size: 13px;
+    }
+
+    .main-content {
+        width: 92%;
+        margin: 25px auto;
+    }
+
+    .section-heading h2 {
+        font-size: 23px;
+    }
+
+    .news-container {
+        grid-template-columns: 1fr;
+        gap: 18px;
+    }
+
+    .news-card img {
+        height: 200px;
+    }
+
+    .news-content h3 {
+        font-size: 19px;
+    }
+
+    .full-news {
+        padding: 16px;
+    }
+
+    .full-news h2 {
+        font-size: 23px;
+    }
+
+    .full-news-content {
+        font-size: 16px;
+    }
+
+    .footer {
+        padding: 28px 12px;
+    }
+}

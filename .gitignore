@@ -1,0 +1,6 @@
+node_modules/
+*.zip
+news.db
+news.db-shm
+news.db-wal
+.env
