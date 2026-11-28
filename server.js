@@ -1,21 +1,24 @@
 
 const express = require("express");
 const cors = require("cors");
-const path = require("path");
 const Parser = require("rss-parser");
 const db = require("./database");
 
 const app = express();
-const PORT = 3000;
+
+// Render will assign PORT automatically.
+// Local computer uses port 3000.
+const PORT = process.env.PORT || 3000;
 
 app.use(cors());
-app.use(express.json());
+app.use(express.json({ limit: "2mb" }));
 app.use(express.static(__dirname));
 
 const parser = new Parser({
-    timeout: 15000,
+    timeout: 20000,
     headers: {
-        "User-Agent": "DesherKhobor24/1.0 RSS Reader"
+        "User-Agent":
+            "Mozilla/5.0 (compatible; DesherKhobor24/1.0; RSS Reader)"
     },
     customFields: {
         item: [
@@ -36,6 +39,7 @@ function addColumnIfMissing(name, definition) {
 
     if (!columns.some(column => column.name === name)) {
         db.exec(`ALTER TABLE news ADD COLUMN ${definition}`);
+        console.log(`Added database column: ${name}`);
     }
 }
 
@@ -43,16 +47,21 @@ addColumnIfMissing("source", "source TEXT");
 addColumnIfMissing("source_url", "source_url TEXT");
 addColumnIfMissing("published_at", "published_at TEXT");
 
-db.exec(`
-    CREATE UNIQUE INDEX IF NOT EXISTS unique_news_source_url
-    ON news(source_url)
-    WHERE source_url IS NOT NULL AND source_url != '';
-`);
+try {
+    db.exec(`
+        CREATE UNIQUE INDEX IF NOT EXISTS unique_news_source_url
+        ON news(source_url)
+        WHERE source_url IS NOT NULL
+        AND source_url != '';
+    `);
+} catch (error) {
+    console.log("Index setup skipped:", error.message);
+}
 
 console.log("Database Ready!");
 
 // ===================================
-// RSS SOURCES
+// RSS FEEDS
 // ===================================
 
 const feeds = [
@@ -65,28 +74,28 @@ const feeds = [
         url: "https://www.jagonews24.com/rss/rss.xml"
     },
     {
-        name: "যুগান্তর",
-        url: "https://www.jugantor.com/feed/rss.xml"
-    },
-    {
-        name: "কালের কণ্ঠ",
-        url: "https://www.kalerkantho.com/rss.xml"
-    },
-    {
-        name: "বাংলা নিউজ ২৪",
-        url: "https://www.banglanews24.com/rss/rss.xml"
-    },
-    {
-        name: "bdnews24",
-        url: "https://bdnews24.com/?widgetName=rssfeed&widgetId=1150&getXmlFeed=true"
-    },
-    {
-        name: "The Daily Star",
-        url: "https://www.thedailystar.net/frontpage/rss.xml"
-    },
-    {
         name: "BD24Live",
         url: "https://www.bd24live.com/feed"
+    },
+    {
+        name: "সমকাল",
+        url: "https://samakal.com/feed"
+    },
+    {
+        name: "ঢাকা ট্রিবিউন",
+        url: "https://www.dhakatribune.com/feed/"
+    },
+    {
+        name: "The Business Standard",
+        url: "https://www.tbsnews.net/tbs-rss"
+    },
+    {
+        name: "ঢাকা পোস্ট",
+        url: "https://www.dhakapost.com/feed"
+    },
+    {
+        name: "বাংলা ট্রিবিউন",
+        url: "https://www.banglatribune.com/feed"
     }
 ];
 
@@ -95,7 +104,6 @@ const feeds = [
 // ===================================
 
 function detectCategory(title, content, sourceCategory = "") {
-
     const text = (
         String(title || "") + " " +
         String(content || "") + " " +
@@ -106,34 +114,37 @@ function detectCategory(title, content, sourceCategory = "") {
         {
             category: "খেলাধুলা",
             words: [
-                "ক্রিকেট", "ফুটবল", "বিশ্বকাপ",
-                "আইপিএল", "বিপিএল", "ম্যাচ",
-                "খেলোয়াড়", "খেলাধুলা", "গোল",
+                "ক্রিকেট", "ফুটবল", "বিশ্বকাপ", "আইপিএল",
+                "বিপিএল", "খেলোয়াড়", "খেলাধুলা", "গোল",
                 "অলিম্পিক", "ক্রিকেটার", "টুর্নামেন্ট",
-                "sports", "football", "cricket",
-                "match", "player", "olympic"
+                "ম্যাচ", "রান", "উইকেট", "ব্যাট", "বোলিং",
+                "sports", "football", "cricket", "match",
+                "player", "olympic", "tournament", "goal",
+                "tennis", "championship"
             ]
         },
         {
             category: "শিক্ষা",
             words: [
                 "শিক্ষা", "বিশ্ববিদ্যালয়", "শিক্ষার্থী",
-                "পরীক্ষা", "ভর্তি", "এসএসসি",
-                "এইচএসসি", "শিক্ষক", "পাঠ্যবই",
+                "পরীক্ষা", "ভর্তি", "এসএসসি", "এইচএসসি",
+                "শিক্ষক", "পাঠ্যবই", "স্কুল", "কলেজ",
+                "শিক্ষামন্ত্রী", "শিক্ষাপ্রতিষ্ঠান",
                 "education", "student", "university",
-                "school", "college", "admission"
+                "school", "college", "admission", "exam"
             ]
         },
         {
             category: "আন্তর্জাতিক",
             words: [
                 "যুক্তরাষ্ট্র", "আমেরিকা", "ইসরায়েল",
-                "ইরান", "জাতিসংঘ", "ইউক্রেন",
-                "রাশিয়া", "চীন", "আন্তর্জাতিক",
-                "মধ্যপ্রাচ্য", "বিদেশ", "পাকিস্তান",
-                "ব্রিটেন", "ফ্রান্স", "জার্মানি",
-                "জাপান", "international", "world news",
-                "foreign", "united states"
+                "ইরান", "জাতিসংঘ", "ইউক্রেন", "রাশিয়া",
+                "চীন", "আন্তর্জাতিক", "মধ্যপ্রাচ্য",
+                "বিদেশ", "পাকিস্তান", "ব্রিটেন",
+                "ফ্রান্স", "জার্মানি", "জাপান",
+                "ভারত", "নেপাল", "শ্রীলঙ্কা",
+                "international", "world news", "foreign",
+                "united states", "global", "world"
             ]
         }
     ];
@@ -152,7 +163,6 @@ function detectCategory(title, content, sourceCategory = "") {
 // ===================================
 
 function cleanHTML(value = "") {
-
     return String(value)
         .replace(/<script[\s\S]*?<\/script>/gi, "")
         .replace(/<style[\s\S]*?<\/style>/gi, "")
@@ -163,27 +173,54 @@ function cleanHTML(value = "") {
         .replace(/&#39;|&apos;/gi, "'")
         .replace(/&lt;/gi, "<")
         .replace(/&gt;/gi, ">")
-        .replace(/&#(\d+);/g, (_, n) =>
-            String.fromCharCode(Number(n))
-        )
-        .replace(/&#x([0-9a-f]+);/gi, (_, n) =>
-            String.fromCharCode(parseInt(n, 16))
-        )
+        .replace(/&#(\d+);/g, (_, n) => {
+            try {
+                return String.fromCodePoint(Number(n));
+            } catch {
+                return "";
+            }
+        })
+        .replace(/&#x([0-9a-f]+);/gi, (_, n) => {
+            try {
+                return String.fromCodePoint(parseInt(n, 16));
+            } catch {
+                return "";
+            }
+        })
         .replace(/\s+/g, " ")
         .trim();
 }
 
 // ===================================
-// EXTRACT IMAGE
+// IMAGE EXTRACTION
 // ===================================
 
 function getImage(item) {
+    let image = "";
 
-    let image =
-        item.enclosure?.url ||
-        item["media:content"]?.$?.url ||
-        item["media:thumbnail"]?.$?.url ||
-        "";
+    if (item.enclosure?.url) {
+        image = item.enclosure.url;
+    }
+
+    if (!image && item["media:content"]) {
+        const media = item["media:content"];
+
+        if (media.$?.url) {
+            image = media.$.url;
+        } else if (media.url) {
+            image = media.url;
+        }
+    }
+
+    if (!image && item["media:thumbnail"]) {
+        const thumbnail = item["media:thumbnail"];
+
+        if (thumbnail.$?.url) {
+            image = thumbnail.$.url;
+        } else if (thumbnail.url) {
+            image = thumbnail.url;
+        }
+    }
 
     if (!image) {
         const html =
@@ -192,55 +229,74 @@ function getImage(item) {
             item.description ||
             "";
 
-        const match = html.match(
+        const match = String(html).match(
             /<img[^>]+src=["']([^"']+)["']/i
         );
 
-        if (match) image = match[1];
+        if (match) {
+            image = match[1];
+        }
     }
 
     try {
         const url = new URL(image);
 
-        if (["http:", "https:"].includes(url.protocol)) {
+        if (
+            url.protocol === "https:" ||
+            url.protocol === "http:"
+        ) {
             return url.href;
         }
-    } catch {}
+    } catch (error) {
+        // Invalid image URL
+    }
 
     return "";
 }
 
 // ===================================
-// SAVE RSS NEWS
+// DUPLICATE CHECK
+// ===================================
+
+function isDuplicate(sourceUrl, title) {
+    return db.prepare(`
+        SELECT id
+        FROM news
+        WHERE source_url = ?
+           OR title = ?
+        LIMIT 1
+    `).get(sourceUrl, title);
+}
+
+// ===================================
+// LOAD RSS FEED
 // ===================================
 
 async function loadFeed(feed) {
-
     try {
-
         const result = await parser.parseURL(feed.url);
-
         let saved = 0;
 
         for (const item of (result.items || [])) {
-
             const title = cleanHTML(item.title || "");
-
             const sourceUrl = String(item.link || "").trim();
 
             if (!title || !sourceUrl) continue;
 
+            // Validate article link
             try {
                 const url = new URL(sourceUrl);
 
-                if (!["http:", "https:"].includes(url.protocol)) {
+                if (
+                    url.protocol !== "http:" &&
+                    url.protocol !== "https:"
+                ) {
                     continue;
                 }
             } catch {
                 continue;
             }
 
-            // Get the most detailed available RSS text
             const content = cleanHTML(
                 item["content:encoded"] ||
                 item.content ||
@@ -263,14 +319,9 @@ async function loadFeed(feed) {
                 (item.categories || []).join(" ")
             );
 
-            // Avoid duplicate news
-            const exists = db.prepare(`
-                SELECT id FROM news
-                WHERE source_url = ? OR title = ?
-                LIMIT 1
-            `).get(sourceUrl, title);
-
-            if (exists) continue;
+            if (isDuplicate(sourceUrl, title)) {
+                continue;
+            }
 
             db.prepare(`
                 INSERT INTO news (
@@ -301,7 +352,6 @@ async function loadFeed(feed) {
         );
 
     } catch (error) {
-
         console.log(
             `RSS Failed: ${feed.name} | ${error.message}`
         );
@@ -309,26 +359,30 @@ async function loadFeed(feed) {
 }
 
 // ===================================
-// LOAD ALL RSS FEEDS
+// REFRESH ALL RSS
 // ===================================
 
 let isLoadingFeeds = false;
 
 async function refreshAllFeeds() {
-
-    if (isLoadingFeeds) return;
+    if (isLoadingFeeds) {
+        console.log("RSS update already running.");
+        return;
+    }
 
     isLoadingFeeds = true;
 
     console.log("Checking RSS News...");
 
     try {
-
         await Promise.allSettled(
             feeds.map(feed => loadFeed(feed))
         );
 
         console.log("RSS Update Finished!");
+
+    } catch (error) {
+        console.error("RSS Refresh Error:", error.message);
 
     } finally {
         isLoadingFeeds = false;
@@ -336,32 +390,38 @@ async function refreshAllFeeds() {
 }
 
 // ===================================
-// SERVER STATUS
+// STATUS API
 // ===================================
 
 app.get("/api/status", (req, res) => {
+    try {
+        const total = db.prepare(
+            "SELECT COUNT(*) AS total FROM news"
+        ).get();
 
-    const total = db.prepare(
-        "SELECT COUNT(*) AS total FROM news"
-    ).get();
+        res.json({
+            status: "Online",
+            website: "দেশের খবর ২৪",
+            totalNews: total.total,
+            rssSources: feeds.length,
+            updating: isLoadingFeeds,
+            message: "Desher Khobor 24 Server Running!"
+        });
 
-    res.json({
-        status: "Online",
-        website: "দেশের খবর ২৪",
-        totalNews: total.total,
-        rssSources: feeds.length,
-        message: "Desher Khobor 24 Server Running!"
-    });
+    } catch (error) {
+        res.status(500).json({
+            status: "Error",
+            message: error.message
+        });
+    }
 });
 
 // ===================================
-// GET NEWS
+// GET NEWS API
 // ===================================
 
 app.get("/api/news", (req, res) => {
-
     try {
-
         const allNews = db.prepare(`
             SELECT
                 id,
@@ -389,8 +449,7 @@ app.get("/api/news", (req, res) => {
         res.json(formattedNews);
 
     } catch (error) {
-
-        console.error("News Error:", error);
+        console.error("News API Error:", error);
 
         res.status(500).json({
             error: "News load failed"
@@ -399,11 +458,10 @@ app.get("/api/news", (req, res) => {
 });
 
 // ===================================
-// MANUAL RSS UPDATE
+// MANUAL RSS REFRESH API
 // ===================================
 
-app.post("/api/refresh-news", async (req, res) => {
-
+app.post("/api/refresh-news", (req, res) => {
     if (isLoadingFeeds) {
         return res.json({
             success: true,
@@ -420,28 +478,32 @@ app.post("/api/refresh-news", async (req, res) => {
 });
 
 // ===================================
-// ADD NEWS MANUALLY
+// MANUAL NEWS PUBLISH API
 // ===================================
 
 app.post("/api/news", (req, res) => {
-
     try {
-
         const { title, category, content, image } = req.body;
 
         if (!title || !category || !content) {
             return res.status(400).json({
-                error: "Title, category and content required"
+                error: "Title, category and content required."
             });
         }
 
         const result = db.prepare(`
-            INSERT INTO news (title, category, content, image, source)
+            INSERT INTO news (
+                title,
+                category,
+                content,
+                image,
+                source
+            )
             VALUES (?, ?, ?, ?, ?)
         `).run(
-            title,
-            category,
-            content,
+            String(title).trim(),
+            String(category).trim(),
+            String(content).trim(),
             image || "",
             "দেশের খবর ২৪"
         );
@@ -452,11 +514,10 @@ app.post("/api/news", (req, res) => {
         });
 
     } catch (error) {
-
         console.error("Publish Error:", error);
 
         res.status(500).json({
-            error: "News publish failed"
+            error: "News publish failed."
         });
     }
 });
@@ -466,16 +527,18 @@ app.post("/api/news", (req, res) => {
 // ===================================
 
 app.listen(PORT, () => {
-
     console.log("--------------------------------");
     console.log("       দেশের খবর ২৪");
     console.log("      DESHER KHOBOR 24");
-    console.log(` http://localhost:${PORT}`);
+    console.log(` Server Port: ${PORT}`);
     console.log("--------------------------------");
 
-    // First RSS update
+    // Initial news update
     refreshAllFeeds();
 
-    // Automatic update every 10 minutes
-    setInterval(refreshAllFeeds, 10 * 60 * 1000);
+    // Update RSS feeds every 10 minutes
+    setInterval(
+        refreshAllFeeds,
+        10 * 60 * 1000
+    );
 });
